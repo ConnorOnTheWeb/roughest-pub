@@ -1,11 +1,11 @@
 <?php
 /*
-Plugin Name: Instant Estimate Calculator
-Plugin URI: https://inlandapp.com/custom-plugins/roughest
+Plugin Name: RoughEst Instant Estimate Calculator
+Plugin URI: https://connorontheweb.com/apps/plugins/roughest
 Description: RoughEst Instant Estimate Calculator allows website visitors to easily and instantly calculate a rough price range estimate for your services.
-Version: 1.0
-Author: Inland Applications
-Author URI: https://inlandapp.com
+Version: 1.0.3
+Author: ConnorOnTheWeb
+Author URI: https://connorontheweb.com
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: rough-estimate-calculator
