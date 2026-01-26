@@ -1,5 +1,5 @@
 <?php
-/* RoughEst - Instant Estimate Calculator / Built By Inland Applications */
+/* RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb */
   // Add Scripts
   function roughest_add_scripts(){
     // Add Main CSS

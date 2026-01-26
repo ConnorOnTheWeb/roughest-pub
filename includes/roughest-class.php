@@ -1,5 +1,5 @@
 <?php
-/* RoughEst - Instant Estimate Calculator / Built By Inland Applications */
+/* RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb */
  class RoughEst_Sqft_Widget extends WP_Widget {
   
     /**
@@ -333,7 +333,7 @@
 
 
 
-RoughEst - Instant Estimate Calculator / Built By Inland Applications 
+RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb 
 
 
 
