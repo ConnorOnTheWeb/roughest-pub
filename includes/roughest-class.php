@@ -1,26 +1,20 @@
 <?php
 /* RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb */
- class RoughEst_Sqft_Widget extends WP_Widget {
-  
-    /**
-     * Register widget with WordPress.
-     */
+
+if ( ! defined( 'ABSPATH' ) ) {
+  exit;
+}
+
+class RoughEst_Sqft_Widget extends WP_Widget {
+
     function __construct() {
       parent::__construct(
-        'roughest_widget_sqft', // Base ID
-        esc_html__( 'RoughEst Sqft Calc', 'roughest' ), // Name
-        array( 'description' => esc_html__( 'Calculate a price range based on square footage.', 'roughest' ), ) // Args
+        'roughest_widget_sqft',
+        esc_html__( 'RoughEst Sqft Calc', 'roughest' ),
+        array( 'description' => esc_html__( 'Calculate a price range based on square footage. Tip: A Gutenberg block version is now available — search "RoughEst" in the block inserter.', 'roughest' ) )
       );
     }
-  
-    /**
-     * Front-end view
-     *
-     * @see WP_Widget::widget()
-     *
-     * @param array $args     Widget arguments.
-     * @param array $instance Saved values from database.
-     */
+
     public function widget( $args, $instance ) {
       echo $args['before_widget'];
 
@@ -29,48 +23,48 @@
       }
 
       if ( ! empty( $instance['description'] ) ) {
-        echo '<p>'. $instance['description'] .'</p>';
+        echo '<p>' . esc_html( $instance['description'] ) . '</p>';
       }
 
-      // Widget content output
-      echo '
-        <div class="roughest-widget-container>
-          <form action="javascript:void(0);">
-            <input id="val-1-'. $this->id .'" placeholder="'. $instance['val_1'] .'" class="roughest-inputs" type="number" />
-            <input id="val-2-'. $this->id .'" placeholder="'. $instance['val_2'] .'" class="roughest-inputs" type="number" />
-            
-            <br />
-
-            <p>'. $instance['output_title'] .' <strong id="range-'. $this->id .'"></strong></p>
-            
-            <input id="calculate-'. $this->id .'" type="button" value="calculate" />
-
-            <div id="roughest-notes">
-              <p id="validation-'. $this->id .'" class="roughest-display-none roughest-warning-text">'. $instance['error_message'] .'</p>
-              <p id="disclaimer-'. $this->id .'" class="roughest-display-none">'. $instance['disclaimer'] .'</p>
+      $currency  = ! empty( $instance['currency'] ) ? $instance['currency'] : '$';
+      $widget_id = esc_attr( $this->id );
+      ?>
+      <div class="roughest-widget-container">
+        <form action="" onsubmit="return false;">
+          <div class="roughest-fields">
+            <div class="roughest-field">
+              <label for="val-1-<?php echo $widget_id; ?>"><?php echo esc_html( $instance['val_1'] ); ?></label>
+              <input id="val-1-<?php echo $widget_id; ?>" class="roughest-inputs" type="number" />
             </div>
-            
-            <div style="visibility:hidden; height: 0">
-            <input class="roughest-unique-sqft" type="text" value="'. $this->id .'" />
-            <input id="mult-'. $this->id .'" type="number" value="'. $instance['multiplier'] .'" />
-              <input id="range-low-'. $this->id .'" type="number" value="'. $instance['range_low'] .'" />
-              <input id="range-high-'. $this->id .'" type="number" value="'. $instance['range_high'] .'" />
+            <div class="roughest-field">
+              <label for="val-2-<?php echo $widget_id; ?>"><?php echo esc_html( $instance['val_2'] ); ?></label>
+              <input id="val-2-<?php echo $widget_id; ?>" class="roughest-inputs" type="number" />
             </div>
-            
-          </form>
-        </div>
-      ';
-      
+          </div>
+
+          <p><?php echo esc_html( $instance['output_title'] ); ?> <strong id="range-<?php echo $widget_id; ?>"></strong></p>
+
+          <input id="calculate-<?php echo $widget_id; ?>" data-widget-id="<?php echo $widget_id; ?>" type="button" value="<?php esc_attr_e( 'Calculate', 'roughest' ); ?>" />
+
+          <div class="roughest-notes">
+            <p id="validation-<?php echo $widget_id; ?>" class="roughest-display-none roughest-warning-text"><?php echo esc_html( $instance['error_message'] ); ?></p>
+            <p id="disclaimer-<?php echo $widget_id; ?>" class="roughest-display-none"><?php echo esc_html( $instance['disclaimer'] ); ?></p>
+          </div>
+
+          <div class="roughest-hidden-inputs">
+            <input class="roughest-unique-sqft" type="text" value="<?php echo $widget_id; ?>" />
+            <input id="mult-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['multiplier'] ); ?>" />
+            <input id="range-low-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['range_low'] ); ?>" />
+            <input id="range-high-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['range_high'] ); ?>" />
+            <input id="currency-<?php echo $widget_id; ?>" type="text" value="<?php echo esc_attr( $currency ); ?>" />
+          </div>
+
+        </form>
+      </div>
+      <?php
       echo $args['after_widget'];
     }
-  
-    /**
-     * Back-end widget controls
-     *
-     * @see WP_Widget::form()
-     *
-     * @param array $instance Previously saved values from database.
-     */
+
     public function form( $instance ) {
       $title = ! empty( $instance['title'] ) ? $instance['title'] : esc_html__( 'Rough Estimate', 'roughest' );
 
@@ -91,6 +85,8 @@
       $error_message = ! empty( $instance['error_message'] ) ? $instance['error_message'] : esc_html__( 'Please add two values', 'roughest' );
 
       $disclaimer = ! empty( $instance['disclaimer'] ) ? $instance['disclaimer'] : esc_html__( '*This is an auto-generated price range for your convenience. Please contact us for a precise quote', 'roughest' );
+
+      $currency = ! empty( $instance['currency'] ) ? $instance['currency'] : '$';
   
       ?>
       
@@ -127,7 +123,7 @@
       <!-- Value 1 Label -->
       <p>
         <label for="<?php echo esc_attr( $this->get_field_id( 'val_1' ) ); ?>">
-          <?php esc_attr_e( 'First Value Placeholder:', 'roughest' ); ?>
+          <?php esc_attr_e( 'First Value Label:', 'roughest' ); ?>
         </label> 
 
         <input 
@@ -141,7 +137,7 @@
       <!-- Value 2 Label -->
       <p>
         <label for="<?php echo esc_attr( $this->get_field_id( 'val_2' ) ); ?>">
-          <?php esc_attr_e( 'Second Value Placeholder:', 'roughest' ); ?>
+          <?php esc_attr_e( 'Second Value Label:', 'roughest' ); ?>
         </label> 
 
         <input 
@@ -164,6 +160,21 @@
           name="<?php echo esc_attr( $this->get_field_name( 'output_title' ) ); ?>" 
           type="text" 
           value="<?php echo esc_attr( $output_title ); ?>">
+      </p>
+
+      <!-- Currency Symbol -->
+      <p>
+        <label for="<?php echo esc_attr( $this->get_field_id( 'currency' ) ); ?>">
+          <?php esc_attr_e( 'Currency Symbol:', 'roughest' ); ?>
+        </label>
+
+        <input
+          class="widefat"
+          id="<?php echo esc_attr( $this->get_field_id( 'currency' ) ); ?>"
+          name="<?php echo esc_attr( $this->get_field_name( 'currency' ) ); ?>"
+          type="text"
+          placeholder="$"
+          value="<?php echo esc_attr( $currency ); ?>">
       </p>
 
       <!-- Multiplier -->
@@ -273,7 +284,7 @@
 
       <!-- Disclaimer -->
       <p>
-        <label for="<?php echo esc_attr( $this->get_field_id( 'disclamer' ) ); ?>">
+        <label for="<?php echo esc_attr( $this->get_field_id( 'disclaimer' ) ); ?>">
           <?php esc_attr_e( 'Disclaimer:', 'roughest' ); ?>
         </label> 
 
@@ -289,79 +300,40 @@
       <?php 
     }
   
-    /**
-     * Sanitize on save
-     *
-     * @see WP_Widget::update()
-     *
-     * @param array $new_instance Values just sent to be saved.
-     * @param array $old_instance Previously saved values from database.
-     *
-     * @return array Updated safe values to be saved.
-     */
     public function update( $new_instance, $old_instance ) {
+      $allowed_range_low  = array( '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9' );
+      $allowed_range_high = array( '1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8', '1.9' );
+
       $instance = array();
 
-      $instance['title'] = ( ! empty( $new_instance['title'] ) ) ? strip_tags( $new_instance['title'] ) : '';
+      $instance['title']         = sanitize_text_field( $new_instance['title'] );
+      $instance['description']   = sanitize_text_field( $new_instance['description'] );
+      $instance['val_1']         = sanitize_text_field( $new_instance['val_1'] );
+      $instance['val_2']         = sanitize_text_field( $new_instance['val_2'] );
+      $instance['output_title']  = sanitize_text_field( $new_instance['output_title'] );
+      $instance['multiplier']    = absint( $new_instance['multiplier'] );
+      $instance['range_low']     = in_array( $new_instance['range_low'], $allowed_range_low, true ) ? $new_instance['range_low'] : '0.6';
+      $instance['range_high']    = in_array( $new_instance['range_high'], $allowed_range_high, true ) ? $new_instance['range_high'] : '1.2';
+      $instance['error_message'] = sanitize_text_field( $new_instance['error_message'] );
+      $instance['disclaimer']    = sanitize_text_field( $new_instance['disclaimer'] );
+      $instance['currency']      = sanitize_text_field( $new_instance['currency'] ?? '$' );
 
-      $instance['description'] = ( ! empty( $new_instance['description'] ) ) ? strip_tags( $new_instance['description'] ) : '';
-
-      $instance['val_1'] = ( ! empty( $new_instance['val_1'] ) ) ? strip_tags( $new_instance['val_1'] ) : '';
-
-      $instance['val_2'] = ( ! empty( $new_instance['val_2'] ) ) ? strip_tags( $new_instance['val_2'] ) : '';
-
-      $instance['output_title'] = ( ! empty( $new_instance['output_title'] ) ) ? strip_tags( $new_instance['output_title'] ) : '';
-
-      $instance['multiplier'] = ( ! empty( $new_instance['multiplier'] ) ) ? strip_tags( $new_instance['multiplier'] ) : '';
-
-      $instance['range_low'] = ( ! empty( $new_instance['range_low'] ) ) ? strip_tags( $new_instance['range_low'] ) : '';
-
-      $instance['range_high'] = ( ! empty( $new_instance['range_high'] ) ) ? strip_tags( $new_instance['range_high'] ) : '';
-
-      $instance['error_message'] = ( ! empty( $new_instance['error_message'] ) ) ? strip_tags( $new_instance['error_message'] ) : '';
-
-      $instance['disclaimer'] = ( ! empty( $new_instance['disclaimer'] ) ) ? strip_tags( $new_instance['disclaimer'] ) : '';
-
-  
       return $instance;
     }
   
   }
 
 
-/* 
+class RoughEst_Run_Widget extends WP_Widget {
 
-
-
-RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb 
-
-
-
-*/
-
-
-
- class RoughEst_Run_Widget extends WP_Widget {
-  
-  /**
-   * Register widget with WordPress.
-   */
   function __construct() {
     parent::__construct(
-      'roughest_widget_run', // Base ID
-      esc_html__( 'RoughEst Run Calc', 'roughest' ), // Name
-      array( 'description' => esc_html__( 'Calculate a price range based on a single value.', 'roughest' ), ) // Args
+      'roughest_widget_run',
+      esc_html__( 'RoughEst Run Calc', 'roughest' ),
+      array( 'description' => esc_html__( 'Calculate a price range based on a single value. Tip: A Gutenberg block version is now available — search "RoughEst" in the block inserter.', 'roughest' ) )
     );
   }
 
-  /**
-   * Front-end view
-   *
-   * @see WP_Widget::widget()
-   *
-   * @param array $args     Widget arguments.
-   * @param array $instance Saved values from database.
-   */
   public function widget( $args, $instance ) {
     echo $args['before_widget'];
 
@@ -370,47 +342,43 @@ RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb
     }
 
     if ( ! empty( $instance['description'] ) ) {
-      echo '<p>'. $instance['description'] .'</p>';
+      echo '<p>' . esc_html( $instance['description'] ) . '</p>';
     }
 
-    // Widget content output
-    echo '
-    <div class="roughest-widget-container>
-      <form action="javascript:void(0);">
-        <input id="val-1-'. $this->id .'" placeholder="'. $instance['val_1'] .'" class="roughest-inputs" type="number"  />
-        
-        <br />
-
-        <p>'. $instance['output_title'] .' <strong id="range-'. $this->id .'"></strong></p>
-        
-        <input id="calculate-'. $this->id .'" type="button" value="calculate" />
-
-        <div id="roughest-notes">
-          <p id="validation-'. $this->id .'" class="roughest-display-none roughest-warning-text">'. $instance['error_message'] .'</p>
-          <p id="disclaimer-'. $this->id .'" class="roughest-display-none">'. $instance['disclaimer'] .'</p>
+    $currency  = ! empty( $instance['currency'] ) ? $instance['currency'] : '$';
+    $widget_id = esc_attr( $this->id );
+    ?>
+    <div class="roughest-widget-container">
+      <form action="" onsubmit="return false;">
+        <div class="roughest-field">
+          <label for="val-1-<?php echo $widget_id; ?>"><?php echo esc_html( $instance['val_1'] ); ?></label>
+          <input id="val-1-<?php echo $widget_id; ?>" class="roughest-inputs" type="number" />
         </div>
-        
-        <div style="visibility:hidden; height: 0">
-        <input class="roughest-unique-run" type="text" value="'. $this->id .'" />
-        <input id="mult-'. $this->id .'" type="number" value="'. $instance['multiplier'] .'" />
-          <input id="range-low-'. $this->id .'" type="number" value="'. $instance['range_low'] .'" />
-          <input id="range-high-'. $this->id .'" type="number" value="'. $instance['range_high'] .'" />
+
+        <p><?php echo esc_html( $instance['output_title'] ); ?> <strong id="range-<?php echo $widget_id; ?>"></strong></p>
+
+        <input id="calculate-<?php echo $widget_id; ?>" data-widget-id="<?php echo $widget_id; ?>" type="button" value="<?php esc_attr_e( 'Calculate', 'roughest' ); ?>" />
+
+        <div class="roughest-notes">
+          <p id="validation-<?php echo $widget_id; ?>" class="roughest-display-none roughest-warning-text"><?php echo esc_html( $instance['error_message'] ); ?></p>
+          <p id="disclaimer-<?php echo $widget_id; ?>" class="roughest-display-none"><?php echo esc_html( $instance['disclaimer'] ); ?></p>
         </div>
-        
+
+        <div class="roughest-hidden-inputs">
+          <input class="roughest-unique-run" type="text" value="<?php echo $widget_id; ?>" />
+          <input id="mult-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['multiplier'] ); ?>" />
+          <input id="range-low-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['range_low'] ); ?>" />
+          <input id="range-high-<?php echo $widget_id; ?>" type="number" value="<?php echo esc_attr( $instance['range_high'] ); ?>" />
+          <input id="currency-<?php echo $widget_id; ?>" type="text" value="<?php echo esc_attr( $currency ); ?>" />
+        </div>
+
       </form>
     </div>
-    ';
-    
+    <?php
+
     echo $args['after_widget'];
   }
 
-  /**
-   * Back-end widget controls
-   *
-   * @see WP_Widget::form()
-   *
-   * @param array $instance Previously saved values from database.
-   */
   public function form( $instance ) {
 
     $title = ! empty( $instance['title'] ) ? $instance['title'] : esc_html__( 'Rough Estimate', 'roughest' );
@@ -430,6 +398,8 @@ RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb
     $error_message = ! empty( $instance['error_message'] ) ? $instance['error_message'] : esc_html__( 'Please add a value', 'roughest' );
 
     $disclaimer = ! empty( $instance['disclaimer'] ) ? $instance['disclaimer'] : esc_html__( '*This is an auto-generated price range for your convenience. Please contact us for a precise quote', 'roughest' );
+
+    $currency = ! empty( $instance['currency'] ) ? $instance['currency'] : '$';
 
     ?>
     
@@ -488,6 +458,21 @@ RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb
         name="<?php echo esc_attr( $this->get_field_name( 'output_title' ) ); ?>" 
         type="text" 
         value="<?php echo esc_attr( $output_title ); ?>">
+    </p>
+
+    <!-- Currency Symbol -->
+    <p>
+      <label for="<?php echo esc_attr( $this->get_field_id( 'currency' ) ); ?>">
+        <?php esc_attr_e( 'Currency Symbol:', 'roughest' ); ?>
+      </label>
+
+      <input
+        class="widefat"
+        id="<?php echo esc_attr( $this->get_field_id( 'currency' ) ); ?>"
+        name="<?php echo esc_attr( $this->get_field_name( 'currency' ) ); ?>"
+        type="text"
+        placeholder="$"
+        value="<?php echo esc_attr( $currency ); ?>">
     </p>
 
     <!-- Multiplier -->
@@ -597,7 +582,7 @@ RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb
 
     <!-- Disclaimer -->
     <p>
-      <label for="<?php echo esc_attr( $this->get_field_id( 'disclamer' ) ); ?>">
+      <label for="<?php echo esc_attr( $this->get_field_id( 'disclaimer' ) ); ?>">
         <?php esc_attr_e( 'Disclaimer:', 'roughest' ); ?>
       </label> 
 
@@ -613,37 +598,22 @@ RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb
     <?php 
   }
 
-  /**
-   * Sanitize on save
-   *
-   * @see WP_Widget::update()
-   *
-   * @param array $new_instance Values just sent to be saved.
-   * @param array $old_instance Previously saved values from database.
-   *
-   * @return array Updated safe values to be saved.
-   */
   public function update( $new_instance, $old_instance ) {
+    $allowed_range_low  = array( '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9' );
+    $allowed_range_high = array( '1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8', '1.9' );
+
     $instance = array();
 
-    $instance['title'] = ( ! empty( $new_instance['title'] ) ) ? strip_tags( $new_instance['title'] ) : '';
-
-    $instance['description'] = ( ! empty( $new_instance['description'] ) ) ? strip_tags( $new_instance['description'] ) : '';
-
-    $instance['val_1'] = ( ! empty( $new_instance['val_1'] ) ) ? strip_tags( $new_instance['val_1'] ) : '';
-
-    $instance['output_title'] = ( ! empty( $new_instance['output_title'] ) ) ? strip_tags( $new_instance['output_title'] ) : '';
-
-    $instance['multiplier'] = ( ! empty( $new_instance['multiplier'] ) ) ? strip_tags( $new_instance['multiplier'] ) : '';
-
-    $instance['range_low'] = ( ! empty( $new_instance['range_low'] ) ) ? strip_tags( $new_instance['range_low'] ) : '';
-
-    $instance['range_high'] = ( ! empty( $new_instance['range_high'] ) ) ? strip_tags( $new_instance['range_high'] ) : '';
-
-    $instance['error_message'] = ( ! empty( $new_instance['error_message'] ) ) ? strip_tags( $new_instance['error_message'] ) : '';
-
-    $instance['disclaimer'] = ( ! empty( $new_instance['disclaimer'] ) ) ? strip_tags( $new_instance['disclaimer'] ) : '';
-
+    $instance['title']         = sanitize_text_field( $new_instance['title'] );
+    $instance['description']   = sanitize_text_field( $new_instance['description'] );
+    $instance['val_1']         = sanitize_text_field( $new_instance['val_1'] );
+    $instance['output_title']  = sanitize_text_field( $new_instance['output_title'] );
+    $instance['multiplier']    = absint( $new_instance['multiplier'] );
+    $instance['range_low']     = in_array( $new_instance['range_low'], $allowed_range_low, true ) ? $new_instance['range_low'] : '0.6';
+    $instance['range_high']    = in_array( $new_instance['range_high'], $allowed_range_high, true ) ? $new_instance['range_high'] : '1.2';
+    $instance['error_message'] = sanitize_text_field( $new_instance['error_message'] );
+    $instance['disclaimer']    = sanitize_text_field( $new_instance['disclaimer'] );
+    $instance['currency']      = sanitize_text_field( $new_instance['currency'] ?? '$' );
 
     return $instance;
   }
