@@ -1,9 +1,9 @@
 <?php
 /*
 Plugin Name: RoughEst Instant Estimate Calculator
-Plugin URI: https://connorontheweb.com/apps/plugins/roughest
+Plugin URI: https://connorontheweb.com/wordpress/roughest
 Description: RoughEst Instant Estimate Calculator allows website visitors to easily and instantly calculate a rough price range estimate for your services.
-Version: 1.1.0
+Version: 1.1.1
 Author: ConnorOnTheWeb
 Author URI: https://connorontheweb.com
 License: GPLv2
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
   exit;
 }
 
-define( 'ROUGHEST_VERSION', '1.1.0' );
+define( 'ROUGHEST_VERSION', '1.1.1' );
 define( 'ROUGHEST_PLUGIN_FILE', __FILE__ );
 
 // Load Scripts

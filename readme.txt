@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/ncp/payment/8PVJBG68LN47N
 Tags: estimates, bidding, calculators, roughest, construction
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,7 +15,7 @@ RoughEst Instant Estimate Calculator lets website visitors instantly calculate a
 
 RoughEst Instant Estimate Calculator lets website visitors instantly calculate a rough price range for your services.
 
-See the [official documentation and demo on ConnorOnTheWeb.com](https://connorontheweb.com/apps/plugins/roughest/)
+See the [official documentation and demo on ConnorOnTheWeb.com](https://connorontheweb.com/wordpress/roughest)
 
 **To add a calculator to any post or page:**
 
@@ -121,6 +121,10 @@ Yes, we are available for web development contracting. Visit [ConnorOnTheWeb.com
 3. Widgets drag and drop panel. Here you can install one or many calculators and customize them all individually for each product or service.
 
 == Changelog ==
+
+= 1.1.1 =
+
+- Updated plugin page URL to connorontheweb.com/wordpress/roughest
 
 = 1.1.0 =
 
