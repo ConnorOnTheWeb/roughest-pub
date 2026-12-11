@@ -1,90 +1,88 @@
 /* RoughEst - Instant Estimate Calculator / Built By ConnorOnTheWeb */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function () {
 
   function numberWithCommas(x) {
     return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
-  // RoughEst Run Calculator
-  const runWidgets = Array.from(
-    document.getElementsByClassName('roughest-unique-run')
-  );
+  function byId(prefix, id) {
+    return document.getElementById(prefix + id);
+  }
 
-  if (runWidgets.length) {
-    for (let i = 0; i < runWidgets.length; i++) {
-      const str = runWidgets[i].value;
-
-      document.getElementById('calculate-' + str).onclick = function () {
-        const currentWidget = this.dataset.widgetId;
-
-        const roughestVal1 = document.getElementById('val-1-' + currentWidget).value;
-        const roughestMult = document.getElementById('mult-' + currentWidget).value;
-        const roughestLow  = document.getElementById('range-low-' + currentWidget).value;
-        const roughestHigh = document.getElementById('range-high-' + currentWidget).value;
-
-        if (!roughestVal1) {
-          document.getElementById('validation-' + currentWidget).classList.remove('roughest-display-none');
-          document.getElementById('disclaimer-' + currentWidget).classList.add('roughest-display-none');
-          document.getElementById('range-' + currentWidget).innerHTML = '';
-          return;
-        } else {
-          document.getElementById('validation-' + currentWidget).classList.add('roughest-display-none');
-          document.getElementById('disclaimer-' + currentWidget).classList.remove('roughest-display-none');
-        }
-
-        const totalCost  = parseFloat(roughestVal1) * parseFloat(roughestMult);
-        const rangeLow   = (totalCost * parseFloat(roughestLow)).toFixed(0);
-        const rangeHigh  = (totalCost * parseFloat(roughestHigh)).toFixed(0);
-        const currencyEl = document.getElementById('currency-' + currentWidget);
-        const currency   = currencyEl ? currencyEl.value : '$';
-        const theRange   = currency + numberWithCommas(rangeLow) + ' - ' + currency + numberWithCommas(rangeHigh);
-
-        document.getElementById('range-' + currentWidget).innerHTML = theRange;
-      };
+  function setVisible(element, visible) {
+    if (element) {
+      element.classList.toggle('roughest-display-none', !visible);
     }
   }
 
-  // RoughEst Sqft Calculator
-  const sqftWidgets = Array.from(
-    document.getElementsByClassName('roughest-unique-sqft')
-  );
+  /**
+   * Wire up one calculator.
+   *
+   * @param {string} id     The calculator's unique id.
+   * @param {number} fields Number of value inputs (1 = run, 2 = sqft).
+   */
+  function initCalculator(id, fields) {
+    var button = byId('calculate-', id);
+    if (!button || button.dataset.roughestReady) {
+      return;
+    }
+    button.dataset.roughestReady = '1';
 
-  if (sqftWidgets.length) {
-    for (let i = 0; i < sqftWidgets.length; i++) {
-      const str = sqftWidgets[i].value;
+    function calculate(event) {
+      if (event) {
+        event.preventDefault();
+      }
 
-      document.getElementById('calculate-' + str).onclick = function () {
-        const currentWidget = this.dataset.widgetId;
+      var output     = byId('range-', id);
+      var validation = byId('validation-', id);
+      var disclaimer = byId('disclaimer-', id);
 
-        const roughestVal1 = document.getElementById('val-1-' + currentWidget).value;
-        const roughestVal2 = document.getElementById('val-2-' + currentWidget).value;
-        const roughestMult = document.getElementById('mult-' + currentWidget).value;
-        const roughestLow  = document.getElementById('range-low-' + currentWidget).value;
-        const roughestHigh = document.getElementById('range-high-' + currentWidget).value;
+      var total = parseFloat(byId('mult-', id).value) || 0;
+      var valid = true;
 
-        if (!roughestVal1 || !roughestVal2) {
-          document.getElementById('validation-' + currentWidget).classList.remove('roughest-display-none');
-          document.getElementById('disclaimer-' + currentWidget).classList.add('roughest-display-none');
-          document.getElementById('range-' + currentWidget).innerHTML = '';
-          return;
-        } else {
-          document.getElementById('validation-' + currentWidget).classList.add('roughest-display-none');
-          document.getElementById('disclaimer-' + currentWidget).classList.remove('roughest-display-none');
+      for (var n = 1; n <= fields; n++) {
+        var value = parseFloat(byId('val-' + n + '-', id).value);
+        if (!(value > 0)) {
+          valid = false;
+          break;
         }
+        total *= value;
+      }
 
-        const totalSqft  = parseFloat(roughestVal1) * parseFloat(roughestVal2);
-        const totalCost  = totalSqft * parseFloat(roughestMult);
-        const rangeLow   = (totalCost * parseFloat(roughestLow)).toFixed(0);
-        const rangeHigh  = (totalCost * parseFloat(roughestHigh)).toFixed(0);
-        const currencyEl = document.getElementById('currency-' + currentWidget);
-        const currency   = currencyEl ? currencyEl.value : '$';
-        const theRange   = currency + numberWithCommas(rangeLow) + ' - ' + currency + numberWithCommas(rangeHigh);
+      setVisible(validation, !valid);
+      setVisible(disclaimer, valid);
 
-        document.getElementById('range-' + currentWidget).innerHTML = theRange;
-      };
+      if (!valid) {
+        output.textContent = '';
+        return;
+      }
+
+      var low        = Math.round(total * parseFloat(byId('range-low-', id).value));
+      var high       = Math.round(total * parseFloat(byId('range-high-', id).value));
+      var currencyEl = byId('currency-', id);
+      var currency   = currencyEl && currencyEl.value ? currencyEl.value : '$';
+
+      // textContent, not innerHTML: the currency symbol is user-supplied.
+      output.textContent = currency + numberWithCommas(low) + ' - ' + currency + numberWithCommas(high);
+    }
+
+    // Submitting the form (Calculate button or Enter in an input) runs the calculation.
+    var form = button.form;
+    if (form) {
+      form.addEventListener('submit', calculate);
+    } else {
+      button.addEventListener('click', calculate);
     }
   }
+
+  var types = { run: 1, sqft: 2 };
+
+  Object.keys(types).forEach(function (type) {
+    var markers = document.querySelectorAll('.roughest-unique-' + type);
+    Array.prototype.forEach.call(markers, function (marker) {
+      initCalculator(marker.value, types[type]);
+    });
+  });
 
 });
-

@@ -27,8 +27,9 @@
 /* Hidden config inputs — used by JS to read calculator settings.
    display:none keeps them out of the tab order and screen reader flow.
    JS can still read .value from display:none inputs. */
-.roughest-hidden-inputs {
-  display: none;
+.roughest-hidden-inputs,
+.roughest-hidden-inputs[hidden] {
+  display: none !important;
 }
 
 .roughest-notes {
@@ -44,6 +45,7 @@
 }
 
 .roughest-widget-container input[type="button"],
+.roughest-widget-container input[type="submit"],
 .roughest-widget-container button {
   margin-top: 8px;
   cursor: pointer;
@@ -55,9 +57,17 @@
 /* Focus styles for keyboard accessibility */
 .roughest-widget-container input[type="number"]:focus,
 .roughest-widget-container input[type="text"]:focus,
-.roughest-widget-container input[type="button"]:focus {
+.roughest-widget-container input[type="button"]:focus,
+.roughest-widget-container input[type="submit"]:focus {
   outline: 2px solid currentColor;
   outline-offset: 1px;
+}
+
+/* Stack the two inputs on narrow screens */
+@media (max-width: 320px) {
+  .roughest-fields {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Prevent iOS auto-zoom on number inputs */

@@ -3,8 +3,8 @@ Contributors: connorontheweb
 Donate link: https://www.paypal.com/ncp/payment/8PVJBG68LN47N
 Tags: estimates, bidding, calculators, roughest, construction
 Requires at least: 5.8
-Tested up to: 7.0
-Stable tag: 1.1.1
+Tested up to: 7.2
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -122,6 +122,22 @@ Yes, we are available for web development contracting. Visit [ConnorOnTheWeb.com
 
 == Changelog ==
 
+= 1.2.0 =
+
+- Verified compatibility with WordPress 7.2
+- Blocks now use Block API version 3 and block.json metadata, for full compatibility with the iframed block editor
+- Fixed block stylesheet not loading in the editor (wrong style handle)
+- Security: the result is now written as text, so a currency symbol can no longer inject HTML
+- Calculators now reject zero or negative values instead of showing a negative price range
+- Pressing Enter in an input now calculates the estimate
+- Widget cost per unit now accepts decimals (e.g. 12.50) instead of rounding down to a whole number
+- Scripts and styles now load only on pages that show a calculator
+- Blocks now support the Additional CSS class and other block wrapper settings
+- Result and messages are announced to screen readers
+- Fixed PHP notices for widgets saved by older versions
+- Editor labels are now translatable; text domain now matches the plugin slug
+- Refactored widgets and blocks to share one set of markup
+
 = 1.1.1 =
 
 - Updated plugin page URL to connorontheweb.com/wordpress/roughest
@@ -144,4 +160,10 @@ Yes, we are available for web development contracting. Visit [ConnorOnTheWeb.com
 = 1.0 =
 
 - Initial launch
+
+== Upgrade Notice ==
+
+= 1.2.0 =
+
+WordPress 7.2 compatibility, a security fix for the price output, and blocks updated to the latest block API. Recommended for all users.
 

@@ -1,0 +1,68 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "roughest/sqft-calculator",
+	"title": "RoughEst Sqft Calculator",
+	"category": "widgets",
+	"icon": "calculator",
+	"description": "Let visitors enter two values (e.g. length and width) and get a price range based on your cost per square foot.",
+	"keywords": [
+		"estimate",
+		"calculator",
+		"square feet",
+		"price",
+		"quote"
+	],
+	"textdomain": "roughest-instant-estimate-calculator",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Rough Estimate"
+		},
+		"description": {
+			"type": "string",
+			"default": "Type in some numbers to get a rough estimate"
+		},
+		"val_1": {
+			"type": "string",
+			"default": "Length"
+		},
+		"val_2": {
+			"type": "string",
+			"default": "Width"
+		},
+		"output_title": {
+			"type": "string",
+			"default": "Price Range:"
+		},
+		"multiplier": {
+			"type": "number",
+			"default": 70
+		},
+		"range_low": {
+			"type": "string",
+			"default": "0.6"
+		},
+		"range_high": {
+			"type": "string",
+			"default": "1.2"
+		},
+		"error_message": {
+			"type": "string",
+			"default": "Please add two values"
+		},
+		"disclaimer": {
+			"type": "string",
+			"default": "*This is an auto-generated price range for your convenience. Please contact us for a precise quote."
+		},
+		"currency": {
+			"type": "string",
+			"default": "$"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "roughest-blocks-editor",
+	"style": "roughest-main-style"
+}
